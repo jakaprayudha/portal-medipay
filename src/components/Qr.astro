@@ -1,0 +1,23 @@
+---
+// Pola menyerupai QR untuk ilustrasi. Sengaja bukan kode yang bisa dibayar.
+const N = 25;
+const finder = (x: number, y: number) => {
+  for (const [fx, fy] of [[0, 0], [N - 7, 0], [0, N - 7]]) {
+    const dx = x - fx, dy = y - fy;
+    if (dx >= -1 && dx <= 7 && dy >= -1 && dy <= 7) {
+      if (dx < 0 || dy < 0 || dx > 6 || dy > 6) return 0;
+      const ring = Math.max(Math.abs(dx - 3), Math.abs(dy - 3));
+      return ring === 2 ? 0 : 1;
+    }
+  }
+  return -1;
+};
+let seed = 7, d = '';
+for (let y = 0; y < N; y++)
+  for (let x = 0; x < N; x++) {
+    seed = (seed * 16807) % 2147483647;
+    const f = finder(x, y);
+    if (f === 1 || (f === -1 && seed % 100 < 48)) d += `M${x} ${y}h1v1h-1z`;
+  }
+---
+<svg viewBox={`0 0 ${N} ${N}`} shape-rendering="crispEdges" role="img" aria-label="Contoh kode QRIS"><path d={d} fill="#0f172a" /></svg>

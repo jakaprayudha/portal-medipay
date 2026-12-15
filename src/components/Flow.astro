@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+const steps = [
+  ['receipt', 'SIMRS', 'Tagihan terbit', 'Kasir menutup billing seperti biasa. SIMRS mengirim nomor tagihan dan nominalnya ke Medipay.'],
+  ['qr', 'Medipay', 'Instruksi bayar dibuat', 'Kode QRIS, nomor virtual account, atau link pembayaran langsung tersedia untuk tagihan itu.'],
+  ['phone', 'Pasien', 'Bayar dari HP', 'Pasien memakai aplikasi bank atau e-wallet miliknya, di loket maupun dari rumah.'],
+  ['check', 'SIMRS', 'Status lunas kembali', 'Medipay mencocokkan pembayaran lalu memberi tahu SIMRS. Kasir tidak perlu mengecek mutasi.'],
+] as const;
+const rows = [
+  ['Bukti bayar', 'Pasien menunjukkan tangkapan layar transfer', 'Status lunas masuk dari sistem'],
+  ['Tutup kasir', 'Mencocokkan mutasi bank satu per satu', 'Hanya memeriksa transaksi yang selisih'],
+  ['Metode baru', 'Integrasi ulang untuk setiap penyedia', 'Diaktifkan di Medipay, SIMRS tidak berubah'],
+];
+---
+<section class="section" id="cara-kerja">
+  <div class="wrap">
+    <div class="head">
+      <h2>Kasir tetap bekerja di SIMRS</h2>
+      <p class="lead">Tidak ada aplikasi tambahan untuk kasir. Medipay mengurus proses dari tagihan terbit sampai lunas.</p>
+    </div>
+    <ol>
+      {steps.map(([ic, who, t, d]) => (
+        <li class:list={{ us: who === 'Medipay' }}><div class="tile"><Icon name={ic} size={26} /></div><span>{who}</span><h3>{t}</h3><p>{d}</p></li>
+      ))}
+    </ol>
+    <div class="cmp" role="table" aria-label="Perbandingan pembayaran manual dan dengan Medipay">
+      <div role="row" class="h"><span role="columnheader">Pekerjaan</span><span role="columnheader">Tanpa sambungan</span><span role="columnheader">Dengan Medipay</span></div>
+      {rows.map(([k, a, b]) => (
+        <div role="row"><b role="rowheader">{k}</b><span role="cell">{a}</span><span role="cell" class="win">{b}</span></div>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  ol { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.75rem; }
+  li { position: relative; }
+  .tile { position: relative; display: grid; place-items: center; width: 60px; height: 60px; margin-bottom: 1.4rem; border-radius: 18px; background: var(--sky); color: var(--blue); }
+  .us .tile { background: var(--blue); color: #fff; }
+  li:not(:last-child)::before { content: ''; position: absolute; top: 30px; left: 76px; right: -1.75rem; border-top: 2px dashed #b4c6ee; }
+  li span { color: var(--blue); font-weight: 650; font-size: .95rem; }
+  li h3 { margin: .3rem 0 .65rem; font-size: 1.2rem; }
+  li p { color: var(--muted); }
+  .cmp { margin-top: clamp(3.5rem, 6vw, 5rem); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+  .cmp > div { display: grid; grid-template-columns: .7fr 1.4fr 1.4fr; }
+  .cmp > div + div { border-top: 1px solid var(--line); }
+  .cmp > div > * { padding: 1.25rem 2rem; }
+  .cmp > div > :last-child { background: #eef3ff; }
+  .cmp .h { font-weight: 700; }
+  .cmp div:not(.h) span { color: var(--muted); }
+  .cmp div:not(.h) .win { color: var(--blue-deep); font-weight: 650; }
+  @media (max-width: 900px) { ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } li:nth-child(2)::before { display: none; } }
+  @media (max-width: 600px) {
+    ol { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    li { padding: 0 0 2rem 4.75rem; }
+    li:last-child { padding-bottom: 0; }
+    .tile { position: absolute; left: 0; top: 0; width: 52px; height: 52px; border-radius: 16px; }
+    li:not(:last-child)::before { display: block; inset: 60px auto 8px 25px; border-top: 0; border-left: 2px dashed #b4c6ee; }
+    .cmp > div { grid-template-columns: 1fr 1fr; }
+    .cmp > div > * { padding: .7rem 1rem; font-size: .95rem; line-height: 1.45; }
+    .cmp .h > :first-child { display: none; }
+    .cmp > div > b { grid-column: 1 / -1; padding-bottom: 0; }
+    .cmp > div > b ~ span { padding-top: .2rem; }
+    .cmp > div:not(.h) { background: linear-gradient(90deg, #fff 50%, #eef3ff 50%); }
+  }
+</style>

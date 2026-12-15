@@ -1,0 +1,74 @@
+---
+import Mark from './Mark.astro';
+import { nav, site } from '../data/site';
+---
+<header>
+  <div class="wrap bar">
+    <a class="logo" href="/" aria-label="Medipay, beranda"><Mark size={36} /><span>Medi<b>pay</b></span></a>
+    <nav class="desk" aria-label="Navigasi utama">
+      {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+    </nav>
+    <a class="btn btn-blue cta" href={site.wa} target="_blank" rel="noopener">Chat admin</a>
+    <details class="mob">
+      <summary aria-label="Menu">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </summary>
+      <nav aria-label="Navigasi seluler">
+        {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>('details.mob');
+  menu?.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => (menu.open = false)));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu?.open) {
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    }
+  });
+
+  // Tandai bagian yang sedang dibaca
+  const links = document.querySelectorAll<HTMLAnchorElement>('header nav a');
+  const spy = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      links.forEach((a) => {
+        if (a.hash !== `#${e.target.id}`) return;
+        if (e.isIntersecting) a.setAttribute('aria-current', 'true');
+        else a.removeAttribute('aria-current');
+      });
+    }
+  }, { rootMargin: '-40% 0px -59% 0px' });
+  document.querySelectorAll('main section[id]').forEach((s) => spy.observe(s));
+
+  // Di HP, tombol header baru muncul setelah tombol hero terlewati
+  const bar = document.querySelector('header');
+  const heroCta = document.querySelector('.hero .acts');
+  if (bar && heroCta) {
+    const ctaSpy = new IntersectionObserver(([e]) => bar.classList.toggle('quiet', e.isIntersecting), { rootMargin: '-72px 0px 0px' });
+    ctaSpy.observe(heroCta);
+  }
+</script>
+
+<style>
+  header { position: sticky; top: 0; z-index: 10; background: #fff; border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 1.25rem; height: 72px; }
+  .logo { display: flex; align-items: center; gap: .65rem; margin-right: auto; font-size: 1.4rem; font-weight: 500; letter-spacing: -.03em; text-decoration: none; }
+  .logo b { font-weight: 800; color: var(--blue); }
+  .desk { display: flex; gap: .25rem; }
+  .desk a { padding: .65rem .8rem; border-radius: 10px; font-weight: 550; font-size: .95rem; color: var(--muted); text-decoration: none; }
+  .desk a:hover { color: var(--blue); background: #f1f5fd; }
+  nav a[aria-current] { color: var(--blue); }
+  .desk a[aria-current] { background: #f1f5fd; }
+  .cta { min-height: 44px; padding: .5rem 1.2rem; font-size: .95rem; white-space: nowrap; }
+  .mob { display: none; }
+  summary { list-style: none; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; border-radius: 10px; }
+  summary::-webkit-details-marker { display: none; }
+  .mob nav { position: absolute; inset: 72px 0 auto; background: #fff; border-bottom: 1px solid var(--line); padding: .5rem 1.5rem 1.25rem; box-shadow: 0 20px 30px -20px #06122955; }
+  .mob nav a { display: block; padding: .85rem 0; border-bottom: 1px solid var(--line); font-weight: 600; text-decoration: none; }
+  .mob nav a:last-child { border: 0; }
+  @media (max-width: 920px) { .desk { display: none; } .mob { display: block; } .bar { gap: .6rem; } }
+  @media (max-width: 600px) { header.quiet .cta { visibility: hidden; } }
+</style>

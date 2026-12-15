@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+const list = [
+  ['hospital', 'Rumah sakit', 'Rawat jalan, IGD, dan rawat inap dibayar dari loket, anjungan, atau HP keluarga.', 'Medicine', 'https://medicine.sehatdigital.id/'],
+  ['clinic', 'Klinik', 'Pasien melunasi konsultasi dan tindakan tanpa antre dua kali di meja depan.', 'Medisafe', 'https://medisafe.sehatdigital.id/'],
+  ['pill', 'Apotek', 'QRIS muncul sesuai total belanja, lalu transaksi tertutup begitu dana diterima.', 'Medifar', 'https://medifar.sehatdigital.id/'],
+  ['lab', 'Laboratorium', 'Tagihan pemeriksaan dikirim lewat link dan bisa dilunasi sebelum pasien datang.', 'Medilabs', 'https://medilabs.sehatdigital.id/'],
+] as const;
+---
+<section class="section" id="faskes">
+  <div class="wrap">
+    <div class="head">
+      <h2>Cocok untuk sistem yang sudah Anda pakai</h2>
+      <p class="lead">Medipay bagian dari ekosistem SehatDigital, dan juga dapat disambungkan ke SIMRS lain lewat API.</p>
+    </div>
+    <ul>
+      {list.map(([ic, n, d, p, u]) => (
+        <li><span class="ico"><Icon name={ic} /></span><h3>{n}</h3><p>{d}</p><a href={u} target="_blank" rel="noopener">Lihat {p}</a></li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5rem; }
+  li { display: flex; flex-direction: column; gap: .6rem; padding: 1.75rem 1.6rem 1.25rem; border: 1px solid var(--line); border-radius: 20px; }
+  li h3 { margin-top: .8rem; }
+  li p { color: var(--muted); }
+  li a { margin-top: auto; align-self: start; padding: .6rem 0; color: var(--blue); font-weight: 650; text-underline-offset: 4px; }
+  @media (max-width: 900px) { ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 560px) { ul { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
+</style>
